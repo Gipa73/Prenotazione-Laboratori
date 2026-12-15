@@ -1,0 +1,18 @@
+{
+  "name": "Prenotazione laboratori",
+  "short_name": "Laboratori",
+  "description": "Registro delle prenotazioni dei laboratori, salvato sul dispositivo. Laboratori caricati da Excel, CSV, testo o PDF. © 2026 Papa Gianpaolo",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#0b4f8a",
+  "version": "3.2",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

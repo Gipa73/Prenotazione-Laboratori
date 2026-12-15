@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prenotazione laboratori</title>
+<meta name="theme-color" content="#0b4f8a">
+<meta name="author" content="Papa Gianpaolo">
+<meta name="version" content="3.2">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Laboratori">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e9ebf0);--mut:light-dark(#596070,#9ba2af);--line:light-dark(#dfe3ea,#272c36);--pr:#0b4f8a;--prt:light-dark(#0b4f8a,#79b6f0);--soft:light-dark(#edf3f9,#152030);--car:light-dark(#c1121f,#ff6b74);--carS:light-dark(#fcebec,#2b1518);--card:light-dark(#fff,#151a22);--fix:light-dark(#ebebeb,#23272f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:600}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+.pri{background:var(--car);border-color:var(--car);color:#fff;font-weight:600}
+.danger{color:var(--car);border-color:var(--car);background:transparent}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.scroll{overflow-x:auto}
+.mut{color:var(--mut)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl input,.ctl select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px}
+[hidden]{display:none!important}
+#reg{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--pr);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-top:22px}
+header h1{font-size:clamp(32px,6vw,48px);font-weight:700}
+header p{margin:6px 0 0;color:#cfe2f5;font-size:15px}
+nav{display:flex;gap:4px;width:100%;overflow-x:auto;margin-top:14px}
+nav a{flex:none;color:#d8e8f7;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+#count{font-size:14px;color:#cfe2f5}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Laboratori</h1>
+      <p id="sub">Registro prenotazioni · salvato su questo dispositivo</p>
+    </div>
+    <div id="count"></div>
+    <nav>
+      <a href="#griglia" data-v="griglia">Griglia</a>
+      <a href="#agenda" data-v="agenda">Agenda e registro</a>
+      <a href="#laboratori" data-v="laboratori">Laboratori e dati</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding:22px 0 50px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;flex:1 1 420px}
+.days button{flex:none;scroll-snap-align:start;width:62px;min-height:64px;padding:6px 0;display:grid;place-items:center;line-height:1.1}
+.days b{font-size:22px}
+.days small{font-size:13px;color:var(--mut);text-transform:capitalize}
+.days button[aria-pressed=true]{background:var(--pr);border-color:var(--pr);color:#fff}
+.days button[aria-pressed=true] small{color:#cfe2f5}
+.days button.we{opacity:.55}
+.head2{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin:6px 0 14px}
+#dayTitle{font-size:clamp(24px,4vw,34px)}
+.grid{border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:76vh}
+.grid table{border-collapse:separate;border-spacing:0;width:100%}
+.grid th,.grid td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:5px;vertical-align:top;text-align:left}
+.grid thead th{position:sticky;top:0;background:var(--soft);z-index:2;min-width:136px;padding:10px;text-transform:capitalize}
+.grid thead th.today{color:var(--car)}
+.grid thead th small{display:block;font-weight:400;color:var(--mut);font-size:13px;text-transform:none}
+.grid tbody th{position:sticky;left:0;background:var(--card);z-index:1;font-size:13px;white-space:nowrap;padding:8px 10px;font-variant-numeric:tabular-nums;font-weight:400;color:var(--mut)}
+.grid tbody th b{display:block;font-size:16px;color:var(--ink)}
+.grid thead th:first-child{left:0;z-index:3;min-width:0}
+.cell{width:100%;min-height:54px;text-align:left;border-radius:8px;padding:7px 9px;display:block;line-height:1.25}
+.free{border:1px dashed var(--line);background:transparent;color:var(--prt);font-weight:600}
+.free:hover{background:var(--soft);border-style:solid;border-color:var(--prt)}
+.taken{background:var(--carS);border:1px solid transparent}
+.taken b{display:block;color:var(--car)}
+.cell span{display:block;font-size:13px;color:var(--mut)}
+.cell i{display:block;font-style:normal;font-size:12px;color:var(--prt)}
+.fixed{background:var(--fix);border:1px solid transparent}
+.fixed b{display:block;color:var(--ink);font-weight:600}
+.fixed i{color:var(--mut)}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:36px 22px;text-align:center}
+.empty h2{font-size:clamp(24px,4vw,32px);margin-bottom:8px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--car);color:#fff;font-weight:600;text-decoration:none;margin-top:14px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+</style>
+<main class="wrap">
+
+<section id="v-griglia">
+  <div class="bar">
+    <div class="days" id="days" aria-label="Giorni"></div>
+    <div class="ctl">
+      <input type="date" id="datePick" aria-label="Scegli una data">
+      <select id="labPick" aria-label="Laboratorio"></select>
+    </div>
+  </div>
+  <div class="head2">
+    <h2 id="dayTitle"></h2>
+    <div class="ctl">
+      <button id="prevBtn" aria-label="Precedente">‹</button>
+      <button id="todayBtn">Oggi</button>
+      <button id="nextBtn" aria-label="Successivo">›</button>
+    </div>
+  </div>
+  <div id="gridBox"></div>
+  <div class="legend" id="legend">
+    <span><i style="border:1px dashed var(--prt)"></i>Libero</span>
+    <span><i style="background:var(--fix)"></i>Lezione fissa</span>
+    <span><i style="background:var(--carS)"></i>Prenotato</span>
+  </div>
+  <p class="mut" style="font-size:14px;margin-top:6px" id="gridHint">Tocca una cella libera per prenotare, una occupata per modificarla. Scegli un laboratorio per vedere la sua settimana.</p>
+</section>
+
+<style>
+.filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-bottom:10px}
+.filters input,.filters select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--car)}
+.dayg{margin-top:18px}
+.dayg h3{font-size:19px;padding-bottom:6px;border-bottom:2px solid var(--pr);margin-bottom:6px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{background:var(--soft)}
+.row .t{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mut)}
+.row .t b{color:var(--ink)}
+.row b.p{color:var(--car)}
+.row.fx b.p{color:var(--ink)}
+.row .l{font-size:14px;color:var(--prt)}
+@media(max-width:520px){.row{grid-template-columns:6.8em minmax(0,1fr)}.row .l{grid-column:2}}
+.sum{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.regp{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--soft);margin:6px 0 18px}
+.regp h3{font-size:20px;margin-bottom:8px}
+</style>
+<section id="v-agenda" hidden>
+  <div class="sum"><h2 style="font-size:clamp(28px,5vw,40px)">Agenda</h2><div class="ctl"><button id="xlsBtn">Esporta in Excel</button><button id="printBtn">Stampa elenco</button></div></div>
+  <div class="regp">
+    <h3>Registro mensile da stampare</h3>
+    <p class="mut" style="margin:0 0 10px;font-size:15px">Come i registri cartacei: lezioni fisse in grigio, prenotazioni già scritte, spazi per Prof., Classe e Firma.</p>
+    <div class="ctl"><select id="rLab" aria-label="Laboratorio del registro"></select><select id="rMonth" aria-label="Mese del registro"></select><button class="pri" id="regBtn">Stampa registro</button></div>
+  </div>
+  <p class="mut" id="agSum" style="margin:4px 0 10px"></p>
+  <div class="filters">
+    <input id="fq" type="search" placeholder="Cerca docente, classe o attività" aria-label="Cerca">
+    <select id="fl" aria-label="Laboratorio"></select>
+    <select id="fp" aria-label="Periodo">
+      <option value="7">Prossimi 7 giorni</option><option value="30" selected>Prossimi 30 giorni</option>
+      <option value="all">Da oggi in poi</option><option value="past">Passate</option><option value="every">Tutte</option>
+    </select>
+  </div>
+  <label class="chk"><input type="checkbox" id="fFix">Mostra anche le lezioni fisse</label>
+  <div id="agBox"></div>
+</section>
+
+<style>
+.cols{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.respH{font-size:15px;color:var(--mut);font-weight:600;margin:18px 0 8px}
+.respH:first-child{margin-top:0}
+.item{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.item h3{font-size:21px}
+.item .meta{font-size:14px;color:var(--mut)}
+.item .rw{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+.tag{font-size:13px;background:var(--soft);color:var(--prt);border-radius:999px;padding:2px 10px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card)}
+.panel h3{font-size:22px;margin-bottom:6px}
+.drop{display:block;border:2px dashed var(--prt);border-radius:14px;padding:24px 16px;text-align:center;background:var(--soft);margin:12px 0;cursor:pointer}
+.drop.over{background:var(--carS);border-color:var(--car)}
+.drop b{font-size:19px;display:block}
+.fmt{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.fmt span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--card)}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;font-size:15px}
+.prev table{border-collapse:collapse;width:100%;min-width:720px}
+.prev th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:6px}
+.prev td{padding:3px}
+.prev input{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+.radios{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0}
+.radios label{display:flex;gap:8px;align-items:center;min-height:44px}
+.radios input{width:20px;height:20px;accent-color:var(--car)}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
+.dates label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.dates input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+.names{display:grid;gap:6px;max-height:420px;overflow:auto;margin-top:10px}
+.names div{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:8px;align-items:center}
+.names input{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+.names input.chg{border-color:var(--car);background:var(--carS)}
+.names small{color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section id="v-laboratori" hidden>
+  <div class="cols">
+    <div>
+      <div class="sum" style="margin-bottom:14px"><h2 style="font-size:clamp(28px,5vw,40px)">Laboratori</h2><button id="editLabs">Modifica elenco</button></div>
+      <div id="labsBox"></div>
+      <div class="panel" style="margin-top:22px" id="namesPanel">
+        <h3>Nomi dei docenti</h3>
+        <p class="note" style="margin-top:0">Correggi un nome qui e cambia in tutte le lezioni fisse e le prenotazioni. Due nomi scritti uguali vengono uniti.</p>
+        <div class="ctl" style="margin-top:10px"><button id="autoNames">Correzione automatica</button><button class="pri" id="saveNames">Salva correzioni</button></div>
+        <div class="names" id="namesBox"></div>
+      </div>
+    </div>
+    <div style="display:grid;gap:18px;align-content:start">
+      <div class="panel">
+        <h3>Carica da file</h3>
+        <p class="mut" style="margin:0">I registri mensili Excel dei laboratori (con lezioni fisse "OCCUPATO") oppure un elenco: un laboratorio per riga con nome, sede, posti, attrezzature.</p>
+        <label class="drop" id="drop" for="fileIn">
+          <b>Trascina qui il file o tocca per sceglierlo</b>
+          <span class="mut">Controlli i dati prima di salvarli</span>
+          <span class="fmt"><span>Registro Excel</span><span>Excel .xlsx .xls</span><span>CSV</span><span>Testo</span><span>PDF</span></span>
+        </label>
+        <input type="file" id="fileIn" accept=".xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.pdf,text/plain" hidden>
+        <div class="ctl"><button id="sampleBtn">Prova con dati di esempio</button><button id="tplBtn">Copia modello CSV</button></div>
+        <p class="note" id="importMsg" role="status"></p>
+      </div>
+      <div class="panel" id="prevPanel" hidden>
+        <h3 id="prevTitle">Controlla prima di salvare</h3>
+        <p class="note" id="prevInfo"></p>
+        <div class="prev scroll"><table><thead><tr><th>Nome</th><th>Sede</th><th>Responsabile</th><th>Posti</th><th>Attrezzature</th><th></th></tr></thead><tbody id="prevBody"></tbody></table></div>
+        <button id="addRow" style="margin-top:8px">+ Aggiungi riga</button>
+        <h3 style="margin-top:18px;font-size:18px">Ore di lezione</h3>
+        <textarea id="prevSlots" aria-label="Fasce orarie, una per riga"></textarea>
+        <div class="radios" id="modeBox">
+          <label><input type="radio" name="mode" value="merge" checked>Aggiungi ai laboratori esistenti</label>
+          <label><input type="radio" name="mode" value="replace">Sostituisci l'elenco</label>
+        </div>
+        <div class="ctl"><button class="pri" id="confirmImp">Salva laboratori</button><button id="cancelImp">Annulla</button></div>
+      </div>
+      <div class="panel">
+        <h3>Ore e anno scolastico</h3>
+        <p class="note" style="margin-top:0">Una fascia per riga, in ordine: la prima è la 1ª ora (es. 08:00-09:00).</p>
+        <textarea id="slotsTa" aria-label="Fasce orarie"></textarea>
+        <p class="note">Le lezioni fisse valgono in questo periodo:</p>
+        <div class="dates"><label>Dal<input type="date" id="yFrom"></label><label>Al<input type="date" id="yTo"></label></div>
+        <div class="ctl" style="margin-top:10px"><button class="pri" id="saveSlots">Salva</button></div>
+      </div>
+      <div class="panel" id="dataPanel">
+        <h3>Dati e backup</h3>
+        <p class="note" style="margin-top:0" id="dataInfo"></p>
+        <div class="ctl" style="margin-top:10px">
+          <button class="pri" id="backupBtn">Scarica backup</button>
+          <button type="button" id="restoreBtn">Ripristina backup</button>
+          <input type="file" id="restoreIn" accept=".json,application/json" hidden>
+        </div>
+        <div class="ctl" style="margin-top:10px"><button class="danger" id="cleanBtn">Elimina prenotazioni passate</button></div>
+        <p class="note">I dati stanno solo in questo browser. Fai un backup ogni tanto: se cancelli i dati del browser o cambi dispositivo, li ripristini dal file.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+.coffee{background:light-dark(#fff7e8,#251c10);border-top:1px solid light-dark(#f1dcb4,#3a2c18)}
+.coffee .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:22px;padding-bottom:22px}
+.coffee h4{margin:0;font-size:19px;font-weight:600}
+.coffee p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.coffee .ic{font-size:30px;line-height:1}
+.dons{display:flex;flex-wrap:wrap;gap:8px}
+.dons a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px}
+.d-caf{background:#d98a0b;color:#fff}.d-piz{background:var(--car);color:#fff}
+.d-pp{background:var(--card);color:var(--ink);border:1px solid var(--line)}.d-rv{background:var(--ink);color:var(--bg)}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding-top:14px;padding-bottom:18px}
+</style>
+<section class="coffee" aria-label="Sostieni il progetto">
+  <div class="wrap">
+    <div style="display:flex;gap:12px;align-items:center">
+      <span class="ic" aria-hidden="true">☕</span>
+      <div><h4>Ti è utile? Offrimi un caffè o una pizza</h4><p>Un piccolo contributo aiuta a mantenere e migliorare l'app. Grazie!</p></div>
+    </div>
+    <div class="dons">
+      <a class="d-caf" href="https://paypal.me/gipa73/2EUR" target="_blank" rel="noopener noreferrer">☕ Caffè 2€</a>
+      <a class="d-piz" href="https://paypal.me/gipa73/8EUR" target="_blank" rel="noopener noreferrer">🍕 Pizza 8€</a>
+      <a class="d-pp" href="https://paypal.me/gipa73" target="_blank" rel="noopener noreferrer">PayPal</a>
+      <a class="d-rv" href="https://revolut.me/gianpaolo_p73" target="_blank" rel="noopener noreferrer">Revolut</a>
+    </div>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <span>Prenotazione laboratori • © 2026 Papa Gianpaolo • <span id="appVer">v3.2</span></span>
+    <span>Tutti i diritti riservati</span>
+  </div>
+</footer>
+
+<style>
+#dlg{position:fixed;inset:0;background:rgba(10,14,20,.55);display:grid;place-items:end center;z-index:20;padding:12px;overflow-y:auto}
+@media(min-width:640px){#dlg{place-items:center}}
+#dlg form{background:var(--bg);border-radius:18px;padding:22px;width:min(100%,480px);display:grid;gap:12px}
+#dlg h3{font-size:26px}
+#dlg label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+#dlg input,#dlg select{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;color:var(--ink)}
+#dlg .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;z-index:30;max-width:calc(100% - 32px);font-size:15px;display:flex;gap:12px;align-items:center}
+#toast button{flex:none;min-height:36px;background:transparent;color:var(--bg);border-color:var(--bg);padding:0 12px}
+#upd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;width:min(calc(100% - 24px),560px);background:var(--pr);color:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#upd b{display:block;font-size:17px}
+#upd span{display:block;font-size:14px;color:#cfe2f5}
+#upd button:not(.pri){background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+/* stampa */
+#reg table{border-collapse:collapse;width:100%;table-layout:fixed}
+#reg th,#reg td{border:1px solid #444;padding:3px 4px;font:9px/1.25 Arial,sans-serif;vertical-align:top;color:#000}
+#reg thead th{background:#d9e2ec;text-align:center}
+#reg td.f{background:#ebebeb;font-weight:bold}
+#reg td.b{background:#fdf0f0}
+#reg td.w{white-space:pre-line;color:#555}
+#reg h1{font:bold 15px Arial,sans-serif;margin:0 0 2px;color:#000}
+#reg p{font:10px Arial,sans-serif;margin:0 0 6px;color:#000}
+#reg .pb{break-before:page}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  header nav,.bar,.head2 .ctl,#gridHint,.legend,.coffee,.filters,.chk,.sum .ctl,.regp,#toast,#dlg,#upd{display:none!important}
+  header{background:none;color:#000}header p,#count{color:#333}
+  .grid{max-height:none;overflow:visible;border:0}.grid thead th,.grid tbody th{position:static}
+  body{font-size:12px;background:#fff;color:#000}
+  body.preg>*:not(#reg){display:none!important}
+  body.preg #reg{display:block}
+}
+</style>
+<div id="dlg" hidden>
+  <form id="dlgForm" autocomplete="off">
+    <h3 id="dlgTitle">Prenota</h3>
+    <p class="mut" id="dlgSub" style="margin:0"></p>
+    <label>Docente<input id="fT" maxlength="80" list="dlT" placeholder="es. Rossi oppure Rossi / Bianchi"></label>
+    <div class="two">
+      <label>Classe<input id="fG" maxlength="40" list="dlG" placeholder="es. 3BIN"></label>
+      <label>Attività<input id="fA" maxlength="120" placeholder="facoltativa"></label>
+    </div>
+    <label id="typeWrap">Tipo
+      <select id="fType">
+        <option value="once">Solo questo giorno</option>
+        <option value="weekly">Ogni settimana fino al…</option>
+        <option value="fixed">Lezione fissa (tutto l'anno scolastico)</option>
+      </select>
+    </label>
+    <label id="untilWrap" hidden>Fino al<input type="date" id="fUntil"></label>
+    <p class="note" id="dlgNote" hidden style="margin:0"></p>
+    <div class="ctl">
+      <button class="pri" type="submit" id="dlgOk">Salva</button>
+      <button type="button" id="dlgSkip" hidden>Libera solo questo giorno</button>
+      <button type="button" id="dlgDel" class="danger" hidden>Elimina</button>
+      <button type="button" id="dlgDelSer" class="danger" hidden>Elimina tutta la serie</button>
+      <button type="button" id="dlgNo">Chiudi</button>
+    </div>
+  </form>
+</div>
+<datalist id="dlT"></datalist><datalist id="dlG"></datalist>
+<div id="upd" role="alertdialog" aria-labelledby="updT" hidden>
+  <div><b id="updT">Nuova versione disponibile</b><span id="updD"></span></div>
+  <div class="ctl"><button class="pri" id="updGo">Aggiorna ora</button><button id="updLater">Più tardi</button></div>
+</div>
+<div id="toast" role="status" hidden><span></span><button type="button" hidden>Annulla</button></div>
+<div id="reg"></div>
+
+<script>
+{
+const APP_VERSION='3.2';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const dowOf=s=>pd(s).getDay();
+const TODAY=ymd(new Date());
+const DEF_SLOTS=['08:00-09:00','09:00-10:00','10:00-11:00','11:00-12:00','12:00-13:00','13:00-14:00'];
+const DAYS=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+const TIME=/^\s*(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})\s*$/;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const normSlot=s=>{const m=String(s).match(TIME);return m?pad(m[1])+':'+m[2]+'-'+pad(m[3])+':'+m[4]:null};
+const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'lab';
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fmtDay=s=>cap(pd(s).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}));
+const fmtShort=s=>pd(s).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
+const fmtDate=s=>pd(s).toLocaleDateString('it-IT');
+const defaultYear=()=>{const d=new Date(),y=d.getMonth()>=7?d.getFullYear():d.getFullYear()-1;return{from:y+'-09-01',to:(y+1)+'-06-30'}};
+$('#appVer').textContent='v'+APP_VERSION;
+
+/* ---------- dati locali ---------- */
+const cfg=LS.get('lp-config',{});
+const S={labs:Array.isArray(cfg.labs)?cfg.labs.map(l=>({resp:'',...l})):[],slots:cfg.slots&&cfg.slots.length?cfg.slots:DEF_SLOTS.slice(),
+  fixed:Array.isArray(cfg.fixed)?cfg.fixed:[],skip:Array.isArray(cfg.skip)?cfg.skip:[],year:cfg.year&&cfg.year.from?cfg.year:defaultYear(),
+  bk:{},date:LS.get('lp-date',TODAY),lab:LS.get('lp-lab','all')};
+{const raw=LS.get('lp-bookings',{});for(const[id,b]of Object.entries(raw)){if(!b||!b.lab||!b.date||!b.slot)continue;
+  S.bk[id]={lab:b.lab,date:b.date,slot:b.slot,teacher:b.teacher||b.name||'',group:b.group||'',activity:b.activity||'',series:b.series||'',createdAt:b.createdAt||''}}}
+function saveBk(){if(!LS.set('lp-bookings',S.bk))toast('Spazio pieno: fai un backup ed elimina le prenotazioni passate')}
+function saveCfg(){LS.set('lp-config',{labs:S.labs,slots:S.slots,fixed:S.fixed,skip:S.skip,year:S.year})}
+const keyOf=(d,l,s)=>d+'|'+l+'|'+s;
+let IDX=new Map(),FIX=new Map(),SKIP=new Set();
+const reindex=()=>{IDX=new Map(Object.entries(S.bk).map(([id,b])=>[keyOf(b.date,b.lab,b.slot),id]));
+  FIX=new Map(S.fixed.map(f=>[f.lab+'|'+f.dow+'|'+f.slot,f]));SKIP=new Set(S.skip)};
+reindex();
+const fixedAt=(lab,date,slot)=>{if(date<S.year.from||date>S.year.to||SKIP.has(keyOf(date,lab,slot)))return null;return FIX.get(lab+'|'+dowOf(date)+'|'+slot)||null};
+const busy=(lab,date,slot)=>IDX.has(keyOf(date,lab,slot))||!!fixedAt(lab,date,slot);
+const ora=s=>{const i=S.slots.indexOf(s);return i<0?'':(i+1)+'ª'};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+
+/* ---------- avvisi ---------- */
+const toast=(m,undo)=>{const t=$('#toast');t.querySelector('span').textContent=m;const b=t.querySelector('button');b.hidden=!undo;b.onclick=()=>{undo();t.hidden=true};t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,undo?7000:3500)};
+
+/* ---------- routing ---------- */
+const VIEWS=['griglia','agenda','laboratori'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'griglia';
+  VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
+  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='agenda')renderAgenda()}
+addEventListener('hashchange',route);
+
+/* ---------- utilità laboratori ---------- */
+const labById=id=>S.labs.find(l=>l.id===id);
+const labName=id=>labById(id)?.name||'Laboratorio rimosso';
+const labOpts=(all)=>{const groups={};S.labs.forEach(l=>(groups[l.resp||'']=groups[l.resp||'']||[]).push(l));
+  const keys=Object.keys(groups);const opt=l=>`<option value="${esc(l.id)}">${esc(l.name)}${l.sede?' · '+esc(l.sede):''}</option>`;
+  return (all?`<option value="all">${esc(all)}</option>`:'')+(keys.length===1&&!keys[0]?groups[''].map(opt).join(''):keys.map(k=>`<optgroup label="${esc(k||'Senza responsabile')}">${groups[k].map(opt).join('')}</optgroup>`).join(''))};
+
+/* ---------- griglia ---------- */
+const weekStart=s=>{const d=pd(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return ymd(d)};
+function renderDays(){const out=[];const base=pd(TODAY);base.setDate(base.getDate()-7);
+  for(let i=0;i<42;i++){const d=new Date(base);d.setDate(base.getDate()+i);const s=ymd(d);const w=d.getDay();
+    out.push(`<button data-d="${s}" aria-pressed="${s===S.date}" class="${w===0||w===6?'we':''}"><small>${s===TODAY?'oggi':d.toLocaleDateString('it-IT',{weekday:'short'})}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString('it-IT',{month:'short'})}</small></button>`)}
+  $('#days').innerHTML=out.join('');$('#datePick').value=S.date;
+  const sel=$('#days [aria-pressed=true]');if(sel)sel.scrollIntoView({block:'nearest',inline:'center'})}
+function renderLabPick(){if(S.lab!=='all'&&!labById(S.lab))S.lab='all';$('#labPick').innerHTML=labOpts('Tutti i laboratori');$('#labPick').value=S.lab}
+function cellHtml(lab,date,slot){const id=IDX.get(keyOf(date,lab,slot));
+  if(id){const b=S.bk[id];return `<td><button class="cell taken" data-id="${esc(id)}"><b>${esc(b.teacher||'Prenotato')}</b><span>${esc([b.group,b.activity].filter(Boolean).join(' · '))}</span>${b.series?'<i>↻ ogni settimana</i>':''}</button></td>`}
+  const f=fixedAt(lab,date,slot);
+  if(f)return `<td><button class="cell fixed" data-fx="${esc(f.id)}" data-d="${date}"><b>${esc(f.teacher||f.activity||'Lezione')}</b><span>${esc([f.group,f.teacher?f.activity:''].filter(Boolean).join(' · '))}</span><i>lezione fissa</i></button></td>`;
+  return `<td><button class="cell free" data-l="${esc(lab)}" data-d="${date}" data-s="${esc(slot)}" aria-label="Libero">Libero</button></td>`}
+function renderGrid(){
+  const box=$('#gridBox');$('#legend').hidden=!S.labs.length;
+  if(!S.labs.length){$('#dayTitle').textContent='Nessun laboratorio';box.innerHTML='<div class="empty"><h2>Inizia caricando i laboratori</h2><p class="mut">Dai registri Excel dei laboratori, oppure da un elenco Excel, CSV, testo o PDF.</p><a class="btn" href="#laboratori">Carica i laboratori</a></div>';return}
+  let cols,title;
+  if(S.lab==='all'){cols=S.labs.map(l=>({lab:l.id,date:S.date,h:esc(l.name),sub:esc([l.sede,l.resp].filter(Boolean).join(' · '))}));title=fmtDay(S.date)+(S.date===TODAY?' · oggi':'')}
+  else{const ws=weekStart(S.date);cols=[0,1,2,3,4].map(i=>{const d=addDays(ws,i);return{lab:S.lab,date:d,h:esc(fmtShort(d)),today:d===TODAY}});
+    const l=labById(S.lab);title=l.name+(l.sede?' ('+l.sede+')':'')+' · settimana dal '+pd(ws).toLocaleDateString('it-IT',{day:'numeric',month:'long'})}
+  $('#dayTitle').textContent=title;
+  const head=`<thead><tr><th>Ora</th>${cols.map(c=>`<th class="${c.today?'today':''}">${c.h}${c.sub?`<small>${c.sub}</small>`:''}</th>`).join('')}</tr></thead>`;
+  const rows=S.slots.map((s,i)=>`<tr><th><b>${i+1}ª ora</b>${esc(s)}</th>${cols.map(c=>cellHtml(c.lab,c.date,s)).join('')}</tr>`).join('');
+  box.innerHTML=`<div class="grid"><table>${head}<tbody>${rows}</tbody></table></div>`}
+function renderCount(){const fut=Object.values(S.bk).filter(b=>b.date>=TODAY).length;
+  const resp=[...new Set(S.labs.map(l=>l.resp).filter(Boolean))];
+  $('#sub').textContent='Registro prenotazioni'+(resp.length?' · '+resp.join(', '):'')+' · salvato su questo dispositivo';
+  $('#count').textContent=fut?fut+(fut===1?' prenotazione in arrivo':' prenotazioni in arrivo'):''}
+const splitT=t=>String(t||'').split(/\s*\/\s*/).map(x=>x.trim()).filter(Boolean);
+function renderLists(){const ts=new Set(),gs=new Set();[...Object.values(S.bk),...S.fixed].forEach(b=>{splitT(b.teacher).forEach(x=>ts.add(x));b.teacher&&ts.add(b.teacher);b.group&&gs.add(b.group)});
+  $('#dlT').innerHTML=[...ts].sort().map(t=>`<option value="${esc(t)}">`).join('');$('#dlG').innerHTML=[...gs].sort().map(t=>`<option value="${esc(t)}">`).join('')}
+function renderAll(){renderLabPick();renderGrid();renderCount();renderLabs();renderNames();if(!$('#v-agenda').hidden)renderAgenda()}
+
+$('#days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;setDate(b.dataset.d)});
+$('#datePick').addEventListener('change',e=>{if(e.target.value)setDate(e.target.value)});
+$('#labPick').addEventListener('change',e=>{S.lab=e.target.value;LS.set('lp-lab',S.lab);renderGrid()});
+$('#todayBtn').onclick=()=>setDate(TODAY);
+$('#prevBtn').onclick=()=>setDate(addDays(S.date,S.lab==='all'?-1:-7));
+$('#nextBtn').onclick=()=>setDate(addDays(S.date,S.lab==='all'?1:7));
+function setDate(d){S.date=d;LS.set('lp-date',d);renderDays();renderGrid()}
+
+/* ---------- dialogo ---------- */
+let cur=null;
+const show=(id,on)=>{$(id).hidden=!on};
+function openDlg(mode,o){cur={mode,...o};
+  const lab=mode==='bk'?S.bk[o.id].lab:mode==='fx'?S.fixed.find(f=>f.id===o.id).lab:o.lab;
+  const l=labById(lab);$('#dlgTitle').textContent=(l?l.name:'Laboratorio')+(l&&l.sede?' ('+l.sede+')':'');
+  show('#typeWrap',mode==='new');show('#untilWrap',false);show('#dlgSkip',mode==='fx');show('#dlgDel',mode!=='new');show('#dlgDelSer',false);show('#dlgNote',false);
+  if(mode==='new'){$('#dlgSub').textContent=fmtDay(o.date)+' · '+ora(o.slot)+' ora ('+o.slot+')';
+    $('#fT').value=LS.get('lp-lastT','');$('#fG').value='';$('#fA').value='';$('#fType').value='once';
+    const u=LS.get('lp-until','');$('#fUntil').value=u>o.date?u:(S.year.to>o.date?S.year.to:addDays(o.date,56));$('#fUntil').min=addDays(o.date,7);
+    $('#dlgOk').textContent='Prenota'}
+  if(mode==='bk'){const b=S.bk[o.id];$('#dlgSub').textContent=fmtDay(b.date)+' · '+ora(b.slot)+' ora ('+b.slot+')';
+    $('#fT').value=b.teacher;$('#fG').value=b.group;$('#fA').value=b.activity;
+    const n=b.series?Object.values(S.bk).filter(x=>x.series===b.series).length:0;
+    show('#dlgNote',!!n);$('#dlgNote').textContent=n?`Fa parte di una serie settimanale di ${n} prenotazioni. Le modifiche valgono solo per questa.`:'';
+    $('#dlgDel').textContent=n?'Elimina solo questa':'Elimina';show('#dlgDelSer',!!n);$('#dlgOk').textContent='Salva modifiche'}
+  if(mode==='fx'){const f=S.fixed.find(x=>x.id===o.id);$('#dlgSub').textContent='Lezione fissa · ogni '+DAYS[f.dow]+' · '+ora(f.slot)+' ora ('+f.slot+')';
+    $('#fT').value=f.teacher;$('#fG').value=f.group;$('#fA').value=f.activity||'';
+    show('#dlgNote',true);$('#dlgNote').textContent=`Vale dal ${fmtDate(S.year.from)} al ${fmtDate(S.year.to)}. Le modifiche valgono per tutte le settimane.`;
+    $('#dlgSkip').textContent='Libera solo '+fmtShort(o.date);show('#dlgSkip',!!o.date);$('#dlgDel').textContent='Elimina lezione fissa';$('#dlgOk').textContent='Salva modifiche'}
+  $('#dlg').hidden=false;$('#fT').focus()}
+const closeDlg=()=>{$('#dlg').hidden=true;cur=null};
+$('#dlgNo').onclick=closeDlg;
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').hidden)closeDlg()});
+$('#fType').addEventListener('change',e=>show('#untilWrap',e.target.value==='weekly'));
+const tidyT=t=>splitT(t).join(' / ');
+$('#dlgForm').addEventListener('submit',e=>{e.preventDefault();if(!cur)return;
+  const teacher=tidyT($('#fT').value),group=$('#fG').value.trim().toUpperCase(),activity=$('#fA').value.trim();
+  if(!teacher&&!activity){toast('Scrivi almeno il docente o l\'attività');$('#fT').focus();return}
+  if(teacher)LS.set('lp-lastT',teacher);
+  if(cur.mode==='bk'){Object.assign(S.bk[cur.id],{teacher,group,activity});saveBk();closeDlg();renderAll();renderLists();toast('Prenotazione aggiornata');return}
+  if(cur.mode==='fx'){const f=S.fixed.find(x=>x.id===cur.id);Object.assign(f,{teacher,group,activity});saveCfg();reindex();closeDlg();renderAll();renderLists();toast('Lezione fissa aggiornata');return}
+  const type=$('#fType').value;
+  if(type==='fixed'){const k=cur.lab+'|'+dowOf(cur.date)+'|'+cur.slot;if(FIX.has(k)){toast('C\'è già una lezione fissa in quest\'ora');return}
+    const f={id:'fx-'+uid(),lab:cur.lab,dow:dowOf(cur.date),slot:cur.slot,teacher,group,activity};S.fixed.push(f);saveCfg();reindex();closeDlg();renderAll();renderLists();
+    const clash=Object.values(S.bk).filter(b=>b.lab===f.lab&&b.slot===f.slot&&dowOf(b.date)===f.dow&&b.date>=TODAY).length;
+    toast('Lezione fissa aggiunta: ogni '+DAYS[f.dow]+(clash?` (attenzione: ${clash} prenotazioni già presenti in quell'ora)`:''),()=>{S.fixed=S.fixed.filter(x=>x!==f);saveCfg();reindex();renderAll()});return}
+  const dates=[cur.date];let series='';
+  if(type==='weekly'&&$('#fUntil').value>cur.date){series=uid();LS.set('lp-until',$('#fUntil').value);for(let d=addDays(cur.date,7);d<=$('#fUntil').value&&dates.length<60;d=addDays(d,7))dates.push(d)}
+  const made=[],skip=[];
+  for(const d of dates){if(busy(cur.lab,d,cur.slot)){skip.push(d);continue}
+    const id=uid();S.bk[id]={lab:cur.lab,date:d,slot:cur.slot,teacher,group,activity,series:dates.length>1?series:'',createdAt:new Date().toISOString()};IDX.set(keyOf(d,cur.lab,cur.slot),id);made.push(id)}
+  saveBk();closeDlg();renderAll();renderLists();
+  const undo=()=>{made.forEach(id=>delete S.bk[id]);saveBk();reindex();renderAll()};
+  if(dates.length>1)toast(`${made.length} prenotazioni create`+(skip.length?`, ${skip.length} saltate perché occupate (${skip.slice(0,6).map(fmtShort).join(', ')}${skip.length>6?'…':''})`:''),undo);
+  else toast('Prenotazione salvata',undo)});
+function removeIds(ids,msg){const old={};ids.forEach(id=>{old[id]=S.bk[id];delete S.bk[id]});saveBk();reindex();closeDlg();renderAll();
+  toast(msg,()=>{Object.assign(S.bk,old);saveBk();reindex();renderAll()})}
+$('#dlgDel').onclick=()=>{if(!cur)return;
+  if(cur.mode==='bk')removeIds([cur.id],'Prenotazione eliminata');
+  else if(cur.mode==='fx'){const f=S.fixed.find(x=>x.id===cur.id),i=S.fixed.indexOf(f);S.fixed.splice(i,1);saveCfg();reindex();closeDlg();renderAll();
+    toast('Lezione fissa eliminata',()=>{S.fixed.splice(i,0,f);saveCfg();reindex();renderAll()})}};
+$('#dlgDelSer').onclick=()=>{if(!cur||cur.mode!=='bk')return;const s=S.bk[cur.id].series;const ids=Object.keys(S.bk).filter(id=>S.bk[id].series===s&&S.bk[id].date>=TODAY);removeIds(ids,`${ids.length} prenotazioni della serie eliminate (da oggi in poi)`)};
+$('#dlgSkip').onclick=()=>{if(!cur||cur.mode!=='fx'||!cur.date)return;const f=S.fixed.find(x=>x.id===cur.id),k=keyOf(cur.date,f.lab,f.slot);
+  const d=cur.date;S.skip.push(k);saveCfg();reindex();closeDlg();renderAll();toast(`${ora(f.slot)} ora libera il ${fmtShort(d)}: ora puoi prenotarla`,()=>{S.skip=S.skip.filter(x=>x!==k);saveCfg();reindex();renderAll()})};
+
+document.addEventListener('click',e=>{
+  const f=e.target.closest('.free');if(f){openDlg('new',{lab:f.dataset.l,date:f.dataset.d,slot:f.dataset.s});return}
+  const t=e.target.closest('.taken,[data-edit]');if(t){openDlg('bk',{id:t.dataset.id||t.dataset.edit});return}
+  const x=e.target.closest('[data-fx]');if(x){openDlg('fx',{id:x.dataset.fx,date:x.dataset.d});return}
+  const r=e.target.closest('[data-rm]');if(r){
+    if(r.dataset.arm!=='1'){r.dataset.arm='1';r.textContent='Conferma rimozione';setTimeout(()=>{if(r.isConnected){r.dataset.arm='';r.textContent='Rimuovi'}},3000);return}
+    const id=r.dataset.rm;const old={labs:S.labs.slice(),fixed:S.fixed.slice()};S.labs=S.labs.filter(l=>l.id!==id);S.fixed=S.fixed.filter(f=>f.lab!==id);saveCfg();reindex();renderAll();
+    toast('Laboratorio rimosso con le sue lezioni fisse',()=>{S.labs=old.labs;S.fixed=old.fixed;saveCfg();reindex();renderAll()})}});
+
+/* ---------- agenda ---------- */
+function range(){const p=$('#fp').value;
+  if(p==='7')return[TODAY,addDays(TODAY,6)];if(p==='30')return[TODAY,addDays(TODAY,29)];
+  if(p==='all')return[TODAY,'9999-12-31'];if(p==='past')return['0000-01-01',addDays(TODAY,-1)];return['0000-01-01','9999-12-31']}
+function agendaRows(){const q=$('#fq').value.trim().toLowerCase(),l=$('#fl').value,[a,b]=range();
+  const ok=x=>(l==='all'||x.lab===l)&&(!q||[x.teacher,x.group,x.activity,labName(x.lab)].join(' ').toLowerCase().includes(q));
+  const rows=Object.entries(S.bk).map(([id,x])=>({id,type:'bk',...x})).filter(x=>x.date>=a&&x.date<=b&&ok(x));
+  if($('#fFix').checked){const from=a>S.year.from?a:S.year.from,to=b<S.year.to?b:S.year.to;
+    for(let d=from;d<=to;d=addDays(d,1)){const w=dowOf(d);if(w===0||w===6)continue;
+      for(const f of S.fixed)if(f.dow===w&&!SKIP.has(keyOf(d,f.lab,f.slot))&&!IDX.has(keyOf(d,f.lab,f.slot))&&ok(f))rows.push({...f,type:'fx',date:d})}}
+  const desc=$('#fp').value==='past',si=s=>pad(S.slots.indexOf(s)+1);
+  return rows.sort((x,y)=>{const c=(x.date+si(x.slot)+labName(x.lab)).localeCompare(y.date+si(y.slot)+labName(y.lab));return desc?-c:c})}
+function renderAgenda(){const sel=$('#fl'),v=sel.value||'all';sel.innerHTML=labOpts('Tutti i laboratori');sel.value=labById(v)?v:'all';
+  const rl=$('#rLab'),rv=rl.value;rl.innerHTML=labOpts('');if(labById(rv))rl.value=rv;
+  const rm=$('#rMonth'),mv=rm.value,ms=[];for(let d=S.year.from.slice(0,7)+'-01';d<=S.year.to;){ms.push(d.slice(0,7));const x=pd(d);x.setMonth(x.getMonth()+1);d=ymd(x)}
+  rm.innerHTML=ms.map(m=>`<option value="${m}">${cap(pd(m+'-01').toLocaleDateString('it-IT',{month:'long',year:'numeric'}))}</option>`).join('');rm.value=ms.includes(mv)?mv:(ms.includes(TODAY.slice(0,7))?TODAY.slice(0,7):ms[0]||'');
+  const rows=agendaRows();const nb=rows.filter(r=>r.type==='bk').length,nf=rows.length-nb;
+  $('#agSum').textContent=rows.length?`${nb} ${nb===1?'prenotazione':'prenotazioni'}${nf?` e ${nf} lezioni fisse`:''}`:'';
+  if(!rows.length){$('#agBox').innerHTML='<div class="empty"><h2>Nessuna prenotazione</h2><p class="mut">Cambia periodo o ricerca, mostra le lezioni fisse, oppure prenota dalla griglia.</p></div>';return}
+  const shown=rows.slice(0,600),groups=[];shown.forEach(r=>{const g=groups[groups.length-1];if(g&&g.d===r.date)g.r.push(r);else groups.push({d:r.date,r:[r]})});
+  $('#agBox').innerHTML=groups.map(g=>`<div class="dayg"><h3>${esc(fmtDay(g.d))}${g.d===TODAY?' · oggi':''}</h3>${g.r.map(r=>`<div class="row ${r.type}" ${r.type==='bk'?`data-edit="${esc(r.id)}"`:`data-fx="${esc(r.id)}" data-d="${r.date}"`} role="button" tabindex="0"><span class="t"><b>${ora(r.slot)} ora</b> ${esc(r.slot)}</span><span><b class="p">${esc(r.teacher||r.activity)}</b>${r.group?' · '+esc(r.group):''}${r.activity&&r.teacher?' · <span class="mut">'+esc(r.activity)+'</span>':''}${r.type==='fx'?' <span class="mut">· fissa</span>':r.series?' <span class="l">↻</span>':''}</span><span class="l">${esc(labName(r.lab))}</span></div>`).join('')}</div>`).join('')+(rows.length>600?`<p class="note">Mostrate le prime 600 di ${rows.length}: restringi il periodo o la ricerca.</p>`:'')}
+['fq','fl','fp','fFix'].forEach(id=>$('#'+id).addEventListener('input',renderAgenda));
+$('#agBox').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('.row');if(r)r.click()}});
+$('#printBtn').onclick=()=>{try{window.print()}catch{toast('Stampa non disponibile qui')}};
+$('#xlsBtn').onclick=async()=>{const rows=agendaRows();if(!rows.length){toast('Nessuna riga da esportare');return}
+  try{await loadLib('xlsx');const data=[['Data','Giorno','Ora','Fascia','Laboratorio','Responsabile','Docente','Classe','Attività','Tipo']].concat(rows.map(r=>[fmtDate(r.date),DAYS[dowOf(r.date)],ora(r.slot),r.slot,labName(r.lab),labById(r.lab)?.resp||'',r.teacher,r.group,r.activity||'',r.type==='fx'?'Lezione fissa':r.series?'Settimanale':'Prenotazione']));
+    const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=[{wch:11},{wch:10},{wch:5},{wch:12},{wch:22},{wch:13},{wch:26},{wch:8},{wch:24},{wch:14}];
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Prenotazioni');XLSX.writeFile(wb,'prenotazioni-laboratori-'+TODAY+'.xlsx');toast('File Excel scaricato')}
+  catch{toast('Esportazione non riuscita')}};
+
+/* ---------- registro mensile ---------- */
+function buildRegister(labId,month){const l=labById(labId);if(!l)return '';
+  const days=[];for(let d=month+'-01';d.slice(0,7)===month;d=addDays(d,1)){const w=dowOf(d);if(w>=1&&w<=5&&d>=S.year.from&&d<=S.year.to)days.push(d)}
+  const y1=S.year.from.slice(0,4),y2=S.year.to.slice(0,4);
+  const title=`REGISTRO PRENOTAZIONI - LABORATORIO ${esc((l.name+(l.sede?' ('+l.sede+')':'')).toUpperCase())}`;
+  const sub=`Mese: ${esc(cap(pd(month+'-01').toLocaleDateString('it-IT',{month:'long',year:'numeric'})))} • A.S. ${y1}/${y2}${l.resp?' • Responsabile: '+esc(l.resp):''} • Le celle in grigio indicano lezioni fisse (non prenotabili)`;
+  const head=`<thead><tr><th style="width:62px">Data</th><th style="width:58px">Giorno</th>${S.slots.map((s,i)=>`<th>${i+1}ª Ora<br>${esc(s.replace('-',' - '))}</th>`).join('')}</tr></thead>`;
+  const blank='Prof. ______________\nClasse ____________\nFirma _____________';
+  const body=days.map(d=>`<tr><td>${fmtDate(d)}</td><td>${cap(DAYS[dowOf(d)])}</td>${S.slots.map(s=>{const id=IDX.get(keyOf(d,labId,s));
+    if(id){const b=S.bk[id];return `<td class="b">Prof. ${esc(b.teacher)}<br>Classe ${esc(b.group)}${b.activity?'<br>'+esc(b.activity):''}<br>Firma ________</td>`}
+    const f=fixedAt(labId,d,s);if(f)return `<td class="f">OCCUPATO<br>(${esc([f.teacher,f.group,f.teacher?'':f.activity].filter(Boolean).join(' '))})</td>`;
+    return `<td class="w">${blank}</td>`}).join('')}</tr>`);
+  const chunks=[];for(let i=0;i<body.length;i+=12)chunks.push(body.slice(i,i+12));
+  return chunks.map((c,i)=>`<div class="${i?'pb':''}"><h1>${title}</h1><p>${sub}</p><table>${head}<tbody>${c.join('')}</tbody></table></div>`).join('')||`<h1>${title}</h1><p>Nessun giorno di lezione in questo mese.</p>`}
+$('#regBtn').onclick=()=>{const html=buildRegister($('#rLab').value,$('#rMonth').value);if(!html){toast('Scegli un laboratorio');return}
+  $('#reg').innerHTML=html;document.body.classList.add('preg');
+  const done=()=>{document.body.classList.remove('preg');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
+  try{window.print()}catch{toast('Stampa non disponibile qui')}setTimeout(()=>{if(!matchMedia('print').matches)done()},1500)};
+
+/* ---------- laboratori ---------- */
+function renderLabs(){const cnt=id=>Object.values(S.bk).filter(b=>b.lab===id&&b.date>=TODAY).length,nfx=id=>S.fixed.filter(f=>f.lab===id).length;
+  const groups={};S.labs.forEach(l=>(groups[l.resp||'']=groups[l.resp||'']||[]).push(l));const keys=Object.keys(groups);
+  $('#labsBox').innerHTML=S.labs.length?keys.map(k=>`${keys.length>1||k?`<div class="respH">${esc(k?'Responsabile: '+k:'Senza responsabile')}</div>`:''}<div class="list">${groups[k].map(l=>`<div class="item"><h3>${esc(l.name)}</h3><div class="meta">${esc([l.sede,l.posti?l.posti+' posti':''].filter(Boolean).join(' · ')||'—')}</div>${l.attr?`<div style="font-size:15px">${esc(l.attr)}</div>`:''}<div class="rw"><span class="tag">${nfx(l.id)} ore fisse/sett. · ${cnt(l.id)} prenotazioni</span><button class="danger" data-rm="${esc(l.id)}">Rimuovi</button></div></div>`).join('')}</div>`).join('')
+    :'<div class="empty"><h2>Elenco vuoto</h2><p class="mut">Carica i registri Excel o un elenco per creare i laboratori.</p></div>';
+  if(document.activeElement!==$('#slotsTa'))$('#slotsTa').value=S.slots.join('\n');
+  $('#yFrom').value=S.year.from;$('#yTo').value=S.year.to;
+  const n=Object.keys(S.bk).length,last=LS.get('lp-lastBackup','');
+  $('#dataInfo').textContent=`${S.labs.length} laboratori, ${S.fixed.length} lezioni fisse, ${n} prenotazioni salvate. `+(last?'Ultimo backup: '+fmtDate(last.slice(0,10))+'.':'Nessun backup ancora.')}
+
+/* ---------- nomi docenti ---------- */
+function allNames(){const c=new Map();[...Object.values(S.bk),...S.fixed].forEach(x=>splitT(x.teacher).forEach(n=>c.set(n,(c.get(n)||0)+1)));return [...c.entries()].sort((a,b)=>a[0].localeCompare(b[0],'it'))}
+function renderNames(){const ns=allNames();$('#namesPanel').hidden=!ns.length;
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#namesBox'))return;
+  $('#namesBox').innerHTML=ns.map(([n,c])=>`<div><input value="${esc(n)}" data-n="${esc(n)}" aria-label="Nome ${esc(n)}"><small>${c}×</small></div>`).join('')}
+$('#namesBox').addEventListener('input',e=>{const i=e.target;if(i.dataset.n!=null)i.classList.toggle('chg',i.value.trim()!==i.dataset.n)});
+const PART=new Set(['di','de','del','della','dello','dei','degli','d\'','da','la','lo']);
+function cleanName(n){return n.replace(/\?/g,'').trim().split(/\s+/).filter(Boolean).map(w=>{
+  if(/^[A-ZÀ-Ý]\.$/i.test(w))return w.toUpperCase();
+  w=w.replace(/\.+$/,'');if(w===w.toUpperCase()&&w.length>1)w=w.charAt(0)+w.slice(1).toLowerCase();return w}).join(' ')}
+function suggest(names){const out={};const cl=names.map(cleanName);
+  names.forEach((n,i)=>{let c=cl[i];if(c.replace(/\s/g,'').length>=4){const longer=[...new Set(cl)].filter(m=>m!==c&&m.length>c.length&&m.toLowerCase().startsWith(c.toLowerCase()));if(longer.length===1)c=longer[0]}out[n]=c});return out}
+$('#autoNames').onclick=()=>{const inputs=[...document.querySelectorAll('#namesBox input')];const s=suggest(inputs.map(i=>i.dataset.n));let k=0;
+  inputs.forEach(i=>{if(s[i.dataset.n]!==i.dataset.n){i.value=s[i.dataset.n];i.classList.add('chg');k++}});toast(k?`${k} nomi da correggere: controlla e premi Salva correzioni`:'Nessuna correzione automatica trovata')};
+$('#saveNames').onclick=()=>{const map={};document.querySelectorAll('#namesBox input').forEach(i=>{const v=cleanName(i.value)||i.dataset.n;if(v!==i.dataset.n)map[i.dataset.n]=v});
+  const k=Object.keys(map).length;if(!k){toast('Nessun nome cambiato');return}
+  const old={bk:JSON.parse(JSON.stringify(S.bk)),fixed:JSON.parse(JSON.stringify(S.fixed))};
+  const fix=t=>[...new Set(splitT(t).map(n=>map[n]||n))].join(' / ');
+  Object.values(S.bk).forEach(b=>b.teacher=fix(b.teacher));S.fixed.forEach(f=>f.teacher=fix(f.teacher));
+  saveBk();saveCfg();reindex();document.activeElement&&document.activeElement.blur();renderAll();renderLists();
+  toast(`${k} nomi corretti ovunque`,()=>{S.bk=old.bk;S.fixed=old.fixed;saveBk();saveCfg();reindex();renderAll();renderLists()})};
+
+/* ---------- import file ---------- */
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+const LIBS={xlsx:['lib/xlsx.full.min.js',CDN+'xlsx/0.18.5/xlsx.full.min.js'],pdf:['lib/pdf.min.js',CDN+'pdf.js/3.11.174/pdf.min.js'],pdfw:['lib/pdf.worker.min.js',CDN+'pdf.js/3.11.174/pdf.worker.min.js']};
+const loaded={};
+const loadOne=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(src);s.onerror=()=>{s.remove();ko(new Error('lib'))};document.head.append(s)});
+const loadLib=n=>loaded[n]||(loaded[n]=(async()=>{for(const src of LIBS[n]){try{return await loadOne(src)}catch{}}delete loaded[n];throw new Error('lib')})());
+function splitLine(line,d){if(d==='ws')return line.split(/\t|\s{2,}/);
+  const out=[];let c='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];
+    if(ch==='"'){if(q&&line[i+1]==='"'){c+='"';i++}else q=!q}else if(ch===d&&!q){out.push(c);c=''}else c+=ch}
+  out.push(c);return out}
+function textToRows(txt){const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());const sample=lines.slice(0,25);
+  let d='ws';for(const c of ['\t',';','|',',']){const n=sample.filter(l=>l.includes(c)).length;if(n>=Math.max(1,sample.length*.4)){d=c;break}}
+  return lines.map(l=>splitLine(l,d).map(x=>x.trim()))}
+async function pdfRows(buf){await loadLib('pdf');const w=await loadLib('pdfw');pdfjsLib.GlobalWorkerOptions.workerSrc=w;
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;const lines=[];
+  for(let p=1;p<=pdf.numPages;p++){const c=await(await pdf.getPage(p)).getTextContent();const rows=[];
+    for(const it of c.items){if(!it.str||!it.str.trim())continue;const y=it.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<=3);if(!r){r={y,its:[]};rows.push(r)}r.its.push({x:it.transform[4],w:it.width,s:it.str})}
+    rows.sort((a,b)=>b.y-a.y).forEach(r=>{r.its.sort((a,b)=>a.x-b.x);let line='',end=null;
+      for(const i of r.its){if(end!==null)line+=i.x-end>7?'\t':(i.x-end>1.5?' ':'');line+=i.s;end=i.x+i.w}lines.push(line)})}
+  return textToRows(lines.join('\n'))}
+async function readFile(f){const n=f.name.toLowerCase();
+  if(/\.(xlsx|xls|xlsm|ods)$/.test(n)){await loadLib('xlsx');const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+    return wb.SheetNames.map(s=>XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1,raw:true,defval:''}).map(r=>r.map(c=>c instanceof Date?ymd(c):String(c??'').trim())))}
+  if(n.endsWith('.pdf'))return [await pdfRows(await f.arrayBuffer())];
+  return [textToRows(await f.text())]}
+const K={name:/^(nome|denominaz|laborator|lab\b|aula|stanza|spazio|ambiente|room|name)/i,sede:/(sede|edific|piano|luogo|ubicaz|plesso|posizion|location)/i,resp:/(respons|assistente|tecnico|referente)/i,posti:/(posti|capien|capacit|seats|studenti|alunni|n\.? ?post)/i,attr:/(attrezz|dotaz|strument|equip|materiali|risorse|descriz)/i};
+function tablesToLabs(tables){const labs=[],slots=[];
+  for(const rows of tables){
+    rows.forEach(r=>r.forEach(c=>{const s=normSlot(c);if(s&&!slots.includes(s))slots.push(s)}));
+    let h=-1,map=null;
+    for(let i=0;i<Math.min(rows.length,8)&&h<0;i++){const m={};rows[i].forEach((c,j)=>{for(const k in K)if(m[k]===undefined&&c&&c.length<40&&K[k].test(c)){m[k]=j;break}});
+      if(m.name!==undefined||Object.keys(m).length>=2){h=i;map=m}}
+    if(!map)map={name:0,sede:1,posti:2,attr:3};
+    if(map.name===undefined)map.name=[0,1,2,3].find(j=>!Object.values(map).includes(j));
+    for(const r of rows.slice(h+1)){const name=(r[map.name]||'').trim();
+      if(!name||normSlot(name)||/^\d+([.,]\d+)?$/.test(name)||/^fasce?\s+orari/i.test(name)||r.every(c=>!c||normSlot(c)))continue;
+      if(r.filter(c=>c).length===1&&/^(elenco|laboratori|orari)/i.test(name))continue;
+      const pm=String(r[map.posti]??'').match(/\d+/),g=k=>map[k]!==undefined?r[map[k]]||'':'';
+      labs.push({name,sede:g('sede'),resp:g('resp'),posti:map.posti!==undefined&&pm?+pm[0]:'',attr:g('attr')})}}
+  return {labs,slots}}
+
+/* registri mensili: "REGISTRO PRENOTAZIONI - LABORATORIO …" con celle OCCUPATO */
+const ACR=new Set(['CAD','ICDL','ECDL','CNC','PLC','TPSIT','IT','PC','3D','CAM','LIM']);
+const SMALL=new Set(['e','ed','di','del','della','dei','per','a','da','in','con']);
+const smart=s=>s.trim().split(/\s+/).map((w,i)=>{const u=w.toUpperCase().replace(/[^A-Z0-9]/g,'');const lw=w.toLowerCase();if(ACR.has(u))return w.toUpperCase();if(i&&SMALL.has(lw))return lw;if(w.length===1)return w.toUpperCase();return lw.charAt(0).toUpperCase()+lw.slice(1)}).join(' ');
+function cleanLab(title){let t=title.replace(/^\s*LABORATORI[OA]\s+/i,'').trim(),p='';const m=t.match(/^(.*?)\s*\(([^)]*)\)\s*$/);if(m){t=m[1];p=m[2]}
+  const lab={name:smart(t),sede:'',attr:''};
+  if(p){if(/linux|windows|mac|ubuntu|android/i.test(p))lab.attr=smart(p);else lab.sede=smart(p.replace(/^\s*MAT(\.\s*|\s+(?=\d))/i,'Matematica '))}return lab}
+function splitTeachers(txt){const w=txt.split(/\s+/).filter(Boolean),out=[];
+  for(let i=0;i<w.length;i++){let t=w[i];if(PART.has(t.toLowerCase())&&i+1<w.length)t+=' '+w[++i];if(i+1<w.length&&/^[A-ZÀ-Ý]\.$/i.test(w[i+1]))t+=' '+w[++i];out.push(t)}return out}
+function parseOcc(v){const m=String(v).replace(/\s+/g,' ').match(/\((.*)\)/);const inner=(m?m[1]:String(v).replace(/^OCCUPATO/i,'')).trim();
+  if(!inner)return{teacher:'',group:'',activity:'Lezione'};
+  const toks=inner.split(' ');const last=toks[toks.length-1];const isCls=/^\d[A-Za-z]{1,5}\.?$/.test(last);
+  const body=(isCls?toks.slice(0,-1):toks).join(' ').replace(/\?/g,' ').trim();
+  if(!isCls&&!/[a-z]/.test(body)&&/ESAM|CORSO|PROGETTO|RISERVATO/i.test(body))return{teacher:'',group:'',activity:smart(body)};
+  return{teacher:splitTeachers(body).map(cleanName).filter(Boolean).join(' / '),group:isCls?last.replace(/\.+$/,'').toUpperCase():'',activity:''}}
+function parseBlank(v){const s=String(v);if(/Prof\.?\s*_{3,}/.test(s)||!s.trim())return null;
+  const t=(s.match(/Prof\.?\s*([^\n_]+)/i)||[])[1],g=(s.match(/Classe\s*([^\n_]+)/i)||[])[1];return{teacher:cleanName((t||s.split('\n')[0]).trim()),group:(g||'').trim().toUpperCase()}}
+function toYmd(v){if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;const m=String(v).match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);if(!m)return null;const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+pad(m[2])+'-'+pad(m[1])}
+function respFromFile(name){return name.replace(/\.[a-z0-9]+$/i,'').split(/[_\-\s]+/).filter(w=>w&&!/\d/.test(w)&&!/^(prenotazion[ei]|laboratori[oa]?|registro|registri|lab|labs|copia|def|finale)$/i.test(w)).map(w=>cap(w.toLowerCase())).join(' ')}
+function parseRegistri(tables,fname){const labs=[],fixed=[],books=[];let slots=null,min='9999',max='0000';const resp=respFromFile(fname);
+  for(const rows of tables){let lab=null,cols=null;
+    for(let i=0;i<rows.length;i++){const r=rows[i];const first=r.find(c=>c)||'';
+      const tm=String(first).match(/REGISTRO\s+PRENOTAZIONI\s*[-–:]\s*(.+)$/i)||(!lab&&String(first).match(/^\s*(LABORATORI[OA]\s+.+)$/i));
+      if(tm){const L=cleanLab(tm[1]);lab=labs.find(x=>x.name===L.name&&x.sede===L.sede);if(!lab){lab={...L,resp,posti:'',tmp:'t'+labs.length};labs.push(lab)}continue}
+      const hi=r.findIndex(c=>/^\s*1\s*[ªa°^]?\s*ora\b/i.test(c));
+      if(hi>=0){cols=[];r.forEach((c,j)=>{if(/^\s*\d+\s*[ªa°^]?\s*ora\b/i.test(c))cols.push(j)});const tr=rows[i+1]||[];const sl=cols.map(j=>normSlot(tr[j]));if(sl.every(Boolean)){slots=slots||sl;i++}continue}
+      const d=toYmd(r[0]);if(!d||!lab||!cols)continue;min=d<min?d:min;max=d>max?d:max;const w=dowOf(d);
+      cols.forEach((j,k)=>{const v=r[j];const slot=(slots||[])[k];if(!slot)return;
+        if(/^\s*OCCUPATO/i.test(v)){if(!fixed.some(f=>f.tmp===lab.tmp&&f.dow===w&&f.slot===slot))fixed.push({tmp:lab.tmp,dow:w,slot,...parseOcc(v)})}
+        else{const b=parseBlank(v);if(b)books.push({tmp:lab.tmp,date:d,slot,...b,activity:''})}})}}
+  if(!labs.length)return null;
+  const names=[...new Set([...fixed,...books].flatMap(x=>splitT(x.teacher)).concat(allNames().map(x=>x[0])))];const sg=suggest(names);
+  [...fixed,...books].forEach(x=>{x.teacher=[...new Set(splitT(x.teacher).map(n=>sg[n]||n))].join(' / ')});
+  return{labs,slots:slots||[],fixed,books,year:min<=max?{from:min,to:max}:null}}
+
+let PEND=null;
+function showPreview(res,src,opts={}){PEND=opts.pend||null;$('#prevPanel').hidden=false;$('#prevBody').innerHTML='';res.labs.forEach(addPrevRow);if(!res.labs.length)addPrevRow({});
+  $('#prevSlots').value=(res.slots.length?res.slots:S.slots).join('\n');$('#prevTitle').textContent=opts.title||'Controlla prima di salvare';
+  $('#modeBox').hidden=!!opts.edit;$('#confirmImp').textContent=opts.edit?'Salva modifiche':'Salva laboratori';
+  $('#prevInfo').textContent=opts.info||`${src}: ${res.labs.length} laboratori trovati${res.slots.length?', '+res.slots.length+' ore':''}. Correggi o elimina le righe che non servono.`;
+  $('#prevPanel').scrollIntoView({behavior:'smooth',block:'start'})}
+function addPrevRow(l){const tr=document.createElement('tr');if(l.id)tr.dataset.id=l.id;if(l.tmp)tr.dataset.tmp=l.tmp;
+  tr.innerHTML=['name','sede','resp','posti','attr'].map(k=>`<td><input data-k="${k}" ${k==='posti'?'inputmode="numeric"':''} aria-label="${k}"></td>`).join('')+'<td><button type="button" aria-label="Elimina riga">✕</button></td>';
+  tr.querySelectorAll('input').forEach(i=>i.value=l[i.dataset.k]??'');tr.querySelector('button').onclick=()=>tr.remove();$('#prevBody').append(tr)}
+$('#addRow').onclick=()=>addPrevRow({});
+$('#cancelImp').onclick=()=>{$('#prevPanel').hidden=true;PEND=null};
+$('#editLabs').onclick=()=>{if(!S.labs.length){toast('Nessun laboratorio da modificare');return}showPreview({labs:S.labs,slots:S.slots},'',{edit:true,title:'Modifica elenco laboratori',info:'Cambia nomi, sedi e responsabili. Una riga eliminata toglie il laboratorio.'})};
+const parseSlots=t=>{const out=[],bad=[];t.split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>{const s=normSlot(x);s?(out.includes(s)||out.push(s)):bad.push(x)});return{out:out.sort(),bad}};
+$('#confirmImp').onclick=()=>{
+  const rows=[...$('#prevBody').rows].map(tr=>{const o={id:tr.dataset.id,tmp:tr.dataset.tmp};tr.querySelectorAll('input').forEach(i=>o[i.dataset.k]=i.value.trim());return o}).filter(o=>o.name);
+  const {out:slots,bad}=parseSlots($('#prevSlots').value);
+  if(bad.length){toast('Fascia non valida: '+bad[0]);return}if(!slots.length){toast('Serve almeno una fascia oraria');return}
+  const edit=$('#modeBox').hidden,replace=!edit&&document.querySelector('[name=mode]:checked').value==='replace';
+  const old=JSON.parse(JSON.stringify({labs:S.labs,slots:S.slots,fixed:S.fixed,year:S.year,bk:S.bk}));
+  const base=edit?[]:replace?[]:S.labs.map(l=>({...l}));const ids=new Set(base.map(l=>l.id)),tmpMap={};
+  const keyL=o=>(o.name+'|'+(o.sede||'')).toLowerCase();
+  for(const r of rows){const rec={name:r.name,sede:r.sede,resp:r.resp,posti:/^\d+$/.test(r.posti)?+r.posti:'',attr:r.attr};
+    let ex=r.id&&edit?S.labs.find(l=>l.id===r.id):base.find(l=>keyL(l)===keyL(rec));
+    if(!ex&&replace)ex=S.labs.find(l=>keyL(l)===keyL(rec));
+    if(ex&&base.includes(ex)){Object.assign(ex,rec);if(r.tmp)tmpMap[r.tmp]=ex.id;continue}
+    let id=ex?ex.id:slug(r.name+(r.sede?' '+r.sede:'')),n=2;const b0=id;while(ids.has(id))id=b0+'-'+n++;ids.add(id);base.push({id,...rec});if(r.tmp)tmpMap[r.tmp]=id}
+  S.labs=base;
+  if(slots.join()!==S.slots.join()){const m={};S.slots.forEach((s,i)=>{if(slots[i])m[s]=slots[i]});
+    if(S.slots.length===slots.length){S.fixed.forEach(f=>f.slot=m[f.slot]||f.slot);Object.values(S.bk).forEach(b=>b.slot=m[b.slot]||b.slot)}S.slots=slots}
+  let extra='';
+  if(PEND){const touched=new Set(Object.values(tmpMap));
+    S.fixed=S.fixed.filter(f=>!touched.has(f.lab)).concat(PEND.fixed.filter(f=>tmpMap[f.tmp]).map(f=>({id:'fx-'+uid(),lab:tmpMap[f.tmp],dow:f.dow,slot:f.slot,teacher:f.teacher,group:f.group,activity:f.activity})));
+    let nb=0;PEND.books.forEach(b=>{const lab=tmpMap[b.tmp];if(!lab||IDX.has(keyOf(b.date,lab,b.slot)))return;S.bk[uid()]={lab,date:b.date,slot:b.slot,teacher:b.teacher,group:b.group,activity:'',series:'',createdAt:new Date().toISOString()};nb++});
+    if(PEND.year)S.year=PEND.year;extra=` con ${PEND.fixed.filter(f=>tmpMap[f.tmp]).length} lezioni fisse${nb?' e '+nb+' prenotazioni':''}`}
+  if(edit){const keep=new Set(S.labs.map(l=>l.id));S.fixed=S.fixed.filter(f=>keep.has(f.lab))}
+  saveCfg();saveBk();reindex();$('#prevPanel').hidden=true;PEND=null;$('#importMsg').textContent='';renderAll();renderLists();
+  toast(edit?'Elenco laboratori aggiornato':`Salvati ${S.labs.length} laboratori${extra}`,()=>{Object.assign(S,old);saveCfg();saveBk();reindex();renderAll()});
+  if(!edit)location.hash='#griglia'};
+$('#saveSlots').onclick=()=>{const{out,bad}=parseSlots($('#slotsTa').value);if(bad.length){toast('Fascia non valida: '+bad[0]);return}if(!out.length){toast('Serve almeno una fascia');return}
+  const f=$('#yFrom').value,t=$('#yTo').value;if(!f||!t||f>t){toast('Controlla le date dell\'anno scolastico');return}
+  if(S.slots.length===out.length){const m={};S.slots.forEach((s,i)=>m[s]=out[i]);S.fixed.forEach(x=>x.slot=m[x.slot]||x.slot);Object.values(S.bk).forEach(b=>b.slot=m[b.slot]||b.slot)}
+  S.slots=out;S.year={from:f,to:t};saveCfg();saveBk();reindex();$('#slotsTa').blur();renderAll();toast('Ore e anno scolastico salvati')};
+async function handleFile(f){if(!f)return;const m=$('#importMsg');m.textContent='Lettura di '+f.name+'…';
+  try{const tables=await readFile(f);const reg=parseRegistri(tables,f.name);m.textContent='';
+    if(reg){showPreview({labs:reg.labs,slots:reg.slots},f.name,{pend:reg,info:`${f.name}: registro con ${reg.labs.length} laboratori, ${reg.fixed.length} lezioni fisse settimanali${reg.books.length?', '+reg.books.length+' prenotazioni scritte':''}${reg.year?`, dal ${fmtDate(reg.year.from)} al ${fmtDate(reg.year.to)}`:''}. Nomi dei laboratori e dei docenti già ripuliti: controlla e salva.`})}
+    else showPreview(tablesToLabs(tables),f.name)}
+  catch(e){console.error(e);m.textContent=e.message==='lib'?'Non riesco a caricare il lettore per questo formato. Controlla la connessione e riprova.':'Non sono riuscito a leggere il file. Se è un PDF scansionato (immagine), esportalo in Excel o CSV.'}}
+$('#fileIn').addEventListener('change',e=>{handleFile(e.target.files[0]);e.target.value=''});
+const dz=$('#drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
+const SAMPLE=[['Laboratorio','Sede','Responsabile','Posti','Attrezzature'],['Chimica','Piano terra, ala B','','24','Cappe aspiranti, bilance analitiche'],['Fisica','Primo piano','','28','Banchi ottici, oscilloscopi'],['Informatica 1','Secondo piano','','30','30 PC, proiettore interattivo'],['Biologia','Piano terra, ala A','','20','Microscopi, incubatore'],[''],['Fasce orarie'],...DEF_SLOTS.map(s=>[s])];
+$('#sampleBtn').onclick=()=>showPreview(tablesToLabs([SAMPLE]),'Dati di esempio');
+$('#tplBtn').onclick=async()=>{const t=SAMPLE.map(r=>r.join(';')).join('\n');try{await navigator.clipboard.writeText(t);toast('Modello copiato: incollalo in Excel o in un file .csv')}catch{$('#importMsg').textContent=t;toast('Copia il modello qui sotto')}};
+
+/* ---------- backup ---------- */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+$('#backupBtn').onclick=()=>{try{const resp=[...new Set(S.labs.map(l=>l.resp).filter(Boolean))].join('-');
+  download('backup-laboratori'+(resp?'-'+slug(resp):'')+'-'+TODAY+'.json',JSON.stringify({app:'prenotazione-laboratori',version:APP_VERSION,savedAt:new Date().toISOString(),labs:S.labs,slots:S.slots,fixed:S.fixed,skip:S.skip,year:S.year,bookings:S.bk},null,1),'application/json');
+  LS.set('lp-lastBackup',new Date().toISOString());renderLabs();toast('Backup scaricato')}catch{toast('Download non disponibile qui')}};
+$('#restoreBtn').onclick=()=>$('#restoreIn').click();
+const str=v=>String(v??'');
+$('#restoreIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(d.app!=='prenotazione-laboratori'||!Array.isArray(d.labs))throw 0;
+    const old={labs:S.labs,slots:S.slots,fixed:S.fixed,skip:S.skip,year:S.year,bk:S.bk};
+    S.labs=d.labs.filter(l=>l&&l.id&&l.name).map(l=>({id:str(l.id),name:str(l.name),sede:str(l.sede),resp:str(l.resp),posti:l.posti===''||l.posti==null?'':Number(l.posti)||'',attr:str(l.attr)}));
+    S.slots=Array.isArray(d.slots)&&d.slots.length?d.slots.map(normSlot).filter(Boolean):DEF_SLOTS.slice();
+    S.fixed=(Array.isArray(d.fixed)?d.fixed:[]).filter(x=>x&&x.lab&&x.slot&&x.dow>=0&&x.dow<=6).map(x=>({id:str(x.id||'fx-'+uid()),lab:str(x.lab),dow:Number(x.dow),slot:str(x.slot),teacher:str(x.teacher),group:str(x.group),activity:str(x.activity)}));
+    S.skip=(Array.isArray(d.skip)?d.skip:[]).map(str);S.year=d.year&&d.year.from&&d.year.to?{from:str(d.year.from),to:str(d.year.to)}:S.year;
+    S.bk={};for(const[id,b]of Object.entries(d.bookings||{}))if(b&&b.lab&&b.date&&b.slot)S.bk[str(id)]={lab:str(b.lab),date:str(b.date),slot:str(b.slot),teacher:str(b.teacher||b.name),group:str(b.group),activity:str(b.activity),series:str(b.series),createdAt:str(b.createdAt)};
+    saveCfg();saveBk();reindex();renderAll();renderLists();
+    toast(`Ripristinati ${S.labs.length} laboratori, ${S.fixed.length} lezioni fisse e ${Object.keys(S.bk).length} prenotazioni`,()=>{Object.assign(S,old);saveCfg();saveBk();reindex();renderAll()})}
+  catch{toast('File di backup non valido')}});
+$('#cleanBtn').onclick=e=>{const b=e.currentTarget;const ids=Object.keys(S.bk).filter(id=>S.bk[id].date<TODAY);
+  if(!ids.length){toast('Nessuna prenotazione passata');return}
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=`Conferma: elimina ${ids.length}`;setTimeout(()=>{b.dataset.arm='';b.textContent='Elimina prenotazioni passate'},3000);return}
+  b.dataset.arm='';b.textContent='Elimina prenotazioni passate';removeIds(ids,`${ids.length} prenotazioni passate eliminate`)};
+
+route();renderDays();renderAll();renderLists();
+/* ---------- aggiornamenti ---------- */
+{const prev=LS.get('lp-ver','');if(prev&&prev!==APP_VERSION)setTimeout(()=>toast('App aggiornata alla versione '+APP_VERSION),600);LS.set('lp-ver',APP_VERSION)}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  let wanted=false,waiting=null;
+  const ask=w=>new Promise(res=>{try{const ch=new MessageChannel();ch.port1.onmessage=e=>res(e.data||{});w.postMessage({type:'version'},[ch.port2])}catch{res({})}setTimeout(()=>res({}),2000)});
+  const offer=async w=>{if(!w||!navigator.serviceWorker.controller)return;waiting=w;const v=await ask(w);
+    $('#updT').textContent=v.version?'Nuova versione '+v.version+' disponibile':'Nuova versione disponibile';
+    $('#updD').textContent=(v.notes?v.notes+' ':'')+'Hai la versione '+APP_VERSION+'.';$('#upd').hidden=false};
+  $('#updGo').onclick=()=>{if(!waiting)return;wanted=true;$('#updGo').disabled=true;$('#updGo').textContent='Aggiornamento…';waiting.postMessage('skipWaiting')};
+  $('#updLater').onclick=()=>{$('#upd').hidden=true};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(wanted){wanted=false;location.reload()}});
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    if(reg.waiting)offer(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')offer(w)})});
+    const check=()=>reg.update().catch(()=>{});
+    setInterval(check,30*60*1000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+  }).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
